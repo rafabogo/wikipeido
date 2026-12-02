@@ -157,7 +157,7 @@ $('#bSemLogo').onclick = () => { m.logo = ''; previa(); };
 
 async function carregar(){
   try {
-    const r = await fetch(API + '&t=' + Date.now(), { headers: cab(), cache: 'no-store' });
+    const r = await fetch(API + '?t=' + Date.now(), { headers: cab(), cache: 'no-store' });
     const j = await r.json();
     sha = j.sha;
     const txt = decodeURIComponent(escape(atob((j.content || '').replace(/\n/g, ''))));
@@ -171,7 +171,7 @@ async function salvar(dados){
   localStorage.setItem('wk_chave', k);
   msg('Salvando…');
   try {
-    const at = await fetch(API + '&t=' + Date.now(), { headers: cab(), cache: 'no-store' }).then(r => r.json());
+    const at = await fetch(API + '?t=' + Date.now(), { headers: cab(), cache: 'no-store' }).then(r => r.json());
     const corpo = { message: 'Marca do site: ' + dados.nome, content: btoa(unescape(encodeURIComponent(JSON.stringify(dados)))) };
     if (at && at.sha) corpo.sha = at.sha;
     const r = await fetch(API, { method: 'PUT', headers: Object.assign(cab(), { 'Content-Type': 'application/json' }), body: JSON.stringify(corpo) });
