@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Wikipeido, a enciclopédia aberta</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icone.png">
+<style>
+:root{--azul:#2a62c9;--azulv:#5a3e9e;--texto:#202122;--cinza:#54595d;--linha:#c8ccd1;--claro:#f8f9fa}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%;touch-action:manipulation}
+#topo,#marca{touch-action:manipulation;-webkit-touch-callout:none}
+body{margin:0;background:#fff;color:var(--texto);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+a{color:var(--azul);text-decoration:none}
+/* ---------- topo ---------- */
+#topo{position:sticky;top:0;z-index:20;background:var(--topo,#fff);visibility:hidden;border-bottom:1px solid #eaecf0;padding-top:env(safe-area-inset-top)}
+#topo .in{display:flex;align-items:center;height:54px;padding:0 6px}
+.bt{width:44px;height:44px;border:0;background:none;display:flex;align-items:center;justify-content:center;color:var(--texto);padding:0}
+.bt svg{width:22px;height:22px}
+#menuIc rect{transition:width .2s}
+#marca{flex:1;display:flex;align-items:center;justify-content:center;gap:7px;color:var(--topoTxt,#202122);overflow:hidden;-webkit-user-select:none;user-select:none;margin-right:44px;height:44px}
+#marca svg{width:25px;height:25px}
+#marca b{font:400 23px/1 Georgia,"Times New Roman",serif;letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#marca img{height:30px;max-width:150px;object-fit:contain}
+#topo .bt{color:var(--topoTxt,#202122)}
+/* ---------- busca (tela cheia) ---------- */
+#busca{position:fixed;inset:0;z-index:50;background:#fff;display:none;flex-direction:column;padding-top:env(safe-area-inset-top)}
+#busca.on{display:flex}
+#busca .barra{display:flex;align-items:center;height:56px;padding:0 6px;border-bottom:1px solid #eaecf0;gap:4px}
+#campo{flex:1;height:40px;border:1px solid var(--linha);border-radius:6px;padding:0 12px;font-size:17px;color:var(--texto);background:#fff;outline:none;-webkit-appearance:none}
+#campo:focus{border-color:var(--azul);box-shadow:inset 0 0 0 1px var(--azul)}
+#sug{list-style:none;margin:0;padding:0;overflow:auto;flex:1}
+#sug li{display:flex;align-items:center;gap:12px;padding:10px 16px;border-bottom:1px solid #f0f1f3}
+#sug li .mi{width:44px;height:44px;border-radius:4px;background:#eaecf0 center/cover no-repeat;flex:none}
+#sug li b{display:block;font-weight:500;color:var(--texto)}
+#sug li small{display:block;color:var(--cinza);font-size:13.5px;line-height:1.35}
+#sug li.tudo{color:var(--azul);font-size:15px}
+/* ---------- conteúdo ---------- */
+main{max-width:860px;margin:0 auto;padding:0 16px 30px}
+.carrega{padding:60px 0;text-align:center;color:var(--cinza)}
+.carrega i{display:inline-block;width:26px;height:26px;border:3px solid #eaecf0;border-top-color:var(--azul);border-radius:50%;animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+/* início */
+.boas{text-align:center;padding:26px 0 18px;border-bottom:1px solid #eaecf0}
+.boas h1{font:400 29px/1.2 Georgia,"Times New Roman",serif;margin:0 0 6px}
+.boas p{margin:0;color:var(--cinza);font-size:15px}
+.boas .num{font-weight:600;color:var(--texto)}
+.caixa{display:flex;align-items:center;gap:8px;margin:18px 0 6px;height:44px;border:1px solid var(--linha);border-radius:22px;padding:0 16px;color:#72777d;font-size:16px;background:#fff}
+.caixa svg{width:19px;height:19px;flex:none}
+.temas{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px;justify-content:center}
+.temas a{border:1px solid var(--linha);border-radius:16px;padding:4px 13px;font-size:14px;color:var(--texto);background:var(--claro)}
+.sec{margin-top:24px}
+.sec h2{font:400 21px/1.3 Georgia,"Times New Roman",serif;margin:0 0 10px;padding-bottom:5px;border-bottom:1px solid var(--linha)}
+.cartao{display:block;color:var(--texto)}
+.cartao img{width:100%;max-height:230px;object-fit:cover;border-radius:4px;background:#eaecf0}
+.cartao b{display:block;font:400 19px/1.3 Georgia,"Times New Roman",serif;margin:8px 0 2px;color:var(--azul)}
+.cartao p{margin:0;font-size:15px}
+.lista{list-style:none;margin:0;padding:0}
+.lista li{padding:7px 0;border-bottom:1px solid #f0f1f3;font-size:15px}
+.lista li b{color:var(--cinza);font-weight:600;margin-right:6px}
+/* artigo */
+#art h1{font:400 28px/1.25 Georgia,"Times New Roman",serif;margin:20px 0 2px;word-wrap:break-word}
+#art .desc{color:var(--cinza);font-size:14px;margin:0 0 6px}
+#art .ferr{display:flex;gap:18px;border-top:1px solid #eaecf0;border-bottom:1px solid #eaecf0;padding:8px 2px;margin:8px 0 14px;color:var(--cinza)}
+#art .ferr svg{width:20px;height:20px}
+#art .ferr span{display:flex;align-items:center;gap:6px;font-size:13px}
+#art .lead{float:none;margin:0 0 14px;text-align:center}
+#art .lead img{max-width:100%;max-height:300px;border-radius:2px}
+#art .lead figcaption{font-size:13px;color:var(--cinza);line-height:1.4;margin-top:4px}
+#art p{margin:0 0 14px;line-height:1.65}
+#art h2{font:400 22px/1.3 Georgia,"Times New Roman",serif;margin:26px 0 10px;padding-bottom:4px;border-bottom:1px solid var(--linha)}
+#art h3{font-size:17px;margin:20px 0 8px}
+#art sup.ref{font-size:11px;line-height:1;vertical-align:super;color:var(--azul)}
+#art .fake-link{color:var(--azul)}
+/* artigo completo vindo do servidor */
+#art .mw img{max-width:100%;height:auto}
+#art .mw table{max-width:100%;display:block;overflow-x:auto;border-collapse:collapse;font-size:14px}
+#art .mw .infobox{display:table;width:100%;margin:0 0 14px;border:1px solid var(--linha);background:var(--claro);font-size:14px}
+#art .mw .infobox td,#art .mw .infobox th{padding:4px 6px;vertical-align:top;border-top:1px solid #eaecf0;text-align:left}
+#art .mw .mw-editsection,#art .mw .navbox,#art .mw .ambox,#art .mw .metadata,#art .mw .noprint,#art .mw .mw-empty-elt,#art .mw style,#art .mw .hatnote,#art .mw .sistersitebox,#art .mw .portal{display:none!important}
+#art .mw .thumb,#art .mw figure{margin:10px 0;text-align:center;font-size:13px;color:var(--cinza)}
+#art .mw .reflist,#art .mw ol.references{font-size:13px}
+#art .mw ul,#art .mw ol{padding-left:22px}
+#art .mw .mw-heading h2,#art .mw h2{font:400 22px/1.3 Georgia,"Times New Roman",serif}
+#art .mw a.new{color:#d73333}
+#art .mw section{display:block!important}
+/* ---------- barra falsa do Chrome (Android, tela cheia) ---------- */
+#falsa{position:fixed;left:0;right:0;top:0;z-index:45;background:#fff;display:none;font-family:Roboto,"Segoe UI",sans-serif;color:#1f1f1f}
+body.tc #falsa{display:block}
+body.tc{padding-top:var(--fh,84px)}
+body.tc #topo{top:var(--fh,84px)}
+body.tc #busca{top:var(--fh,84px)}
+#sb{height:28px;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 18px;font-size:13.5px;font-weight:500}
+#sb .dir{display:flex;align-items:center;gap:5px}
+#sb svg{height:13px}
+#cb{height:56px;display:flex;align-items:center;gap:6px;padding:0 4px 0 10px}
+#cb .pill{flex:1;height:44px;border-radius:22px;background:#eef0f3;display:flex;align-items:center;gap:10px;padding:0 14px;min-width:0}
+#cb .pill span{font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cb svg{width:22px;height:22px;flex:none}
+#cb .abas{width:21px;height:21px;border:2px solid #1f1f1f;border-radius:5px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none;margin:0 8px}
+#cb .tres{width:30px;display:flex;justify-content:center}
+/* rodapé */
+footer{border-top:1px solid #eaecf0;margin-top:30px;padding:18px 16px calc(24px + env(safe-area-inset-bottom));color:var(--cinza);font-size:12.5px;line-height:1.5;background:var(--claro)}
+footer .lg{display:flex;align-items:center;gap:6px;color:var(--texto);font:400 18px Georgia,serif;margin-bottom:8px}
+footer .lg svg{width:19px;height:19px}
+</style>
+</head>
+<body>
+<div id="falsa">
+  <div id="sb"><span id="sbHora">00:00</span><span class="dir">
+    <svg viewBox="0 0 18 13"><path d="M9 12.5 0.6 4.3a11.9 11.9 0 0 1 16.8 0z" fill="currentColor"/></svg>
+    <svg viewBox="0 0 16 13"><path d="M1 12h2V9H1zm4 0h2V6H5zm4 0h2V3H9zm4 0h2V0h-2z" fill="currentColor"/></svg>
+    <span id="sbBat">100%</span><svg viewBox="0 0 9 15" style="height:14px"><rect x="0.6" y="1.6" width="7.8" height="12.8" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.2"/><rect x="3" y="0" width="3" height="1.6" fill="currentColor"/><rect id="sbNivel" x="2" y="3" width="5" height="10" fill="currentColor"/></svg></span></div>
+  <div id="cb">
+    <svg viewBox="0 0 24 24"><path d="M4 11.5 12 5l8 6.5V20h-5.5v-5h-5v5H4z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg>
+    <div class="pill"><svg viewBox="0 0 24 24" style="width:19px;height:19px"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></svg><span id="cbEnd">wikipeido.org</span></div>
+    <div class="abas">1</div>
+    <div class="tres"><svg viewBox="0 0 24 24" style="width:22px"><circle cx="12" cy="5" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="19" r="2" fill="currentColor"/></svg></div>
+  </div>
+</div>
+<header id="topo"><div class="in">
+  <button class="bt" id="bMenu" aria-label="Menu"><svg id="menuIc" viewBox="0 0 24 24"><rect id="menuCima" x="3" y="5" width="18" height="2" rx="1" fill="currentColor"/><rect id="menuMeio" x="3" y="11" width="18" height="2" rx="1" fill="currentColor"/><rect x="3" y="17" width="18" height="2" rx="1" fill="currentColor"/></svg></button>
+  <div id="marca"><span id="logoTopo"><svg viewBox="0 0 32 32"><g fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M16 9c-3-2.2-7-3-11-2.6v17.2c4-.4 8 .4 11 2.6 3-2.2 7-3 11-2.6V6.4C23 6 19 6.8 16 9z"/><path d="M16 9v17.2"/></g><circle cx="16" cy="4.2" r="1.6" fill="currentColor"/></svg></span><b class="nomeSite">Wikipeido</b></div>
+  <button class="bt" id="bBusca" aria-label="Pesquisar"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+</div></header>
+
+<div id="busca">
+  <div class="barra">
+    <button class="bt" id="bFechar" aria-label="Voltar"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <form id="fBusca" style="flex:1;display:flex" autocomplete="off"><input id="campo" type="search" enterkeyhint="search" placeholder="Pesquisar" autocapitalize="sentences" autocorrect="on" spellcheck="false"></form>
+  </div>
+  <ul id="sug"></ul>
+</div>
+
+<main id="conteudo"></main>
+
+<footer>
+  <div class="lg"><span class="nomeSite">Wikipeido</span></div>
+  O conteúdo está disponível sob a licença CC BY-SA 4.0, salvo indicação em contrário. Parte dos textos vem da Wikipédia, em português.<br>
+  Política de privacidade · Sobre · Termos de uso
+</footer>
+
+<script src="texto-padrao.js?v=2.2"></script>
+<script>
+(function(){
+'use strict';
+/* =================== configuração =================== */
+const API = 'https://pt.wikipedia.org';
+const REAL = 'https://pt.m.wikipedia.org';
+const ABLY_KEY = '-WkBxA.FUModg:DGe6U1wyeEuOu4_3iuubjnS144Ol3ojOlTb9mmqgmv0';
+const qs = new URLSearchParams(location.search);
+const CODIGO = (qs.get('c') || localStorage.getItem('wk_c') || 'rm').toLowerCase();
+if (qs.get('c')) localStorage.setItem('wk_c', CODIGO);
+const CANAL = 'relogio:wikipeido-' + CODIGO;   // a chave do Ably só aceita canais "relogio:..."
+const MINUTOS_PADRAO = 5;
+const VERSAO = '2.2';
+/* artigo que abre quando o mágico toca em qualquer botão da página inicial (modo ligado) */
+const DEMO = qs.get('a') || localStorage.getItem('wk_a') || 'Orlando';
+if (qs.get('a')) localStorage.setItem('wk_a', qs.get('a'));
+
+const $ = s => document.querySelector(s);
+const main = $('#conteudo');
+
+/* =================== marca (nome, logo, cores) — gravada pela página /controle no ramo "marca" do GitHub =================== */
+const MARCA_PADRAO = { nome: 'Wikipeido', mostrarNome: true, logo: '', corTopo: '#ffffff', corTextoTopo: '#202122', corLinks: '#2a62c9', barraFalsa: true, endereco: 'wikipeido.org' };
+let MARCA = Object.assign({}, MARCA_PADRAO);
+try { Object.assign(MARCA, JSON.parse(localStorage.getItem('wk_marca') || '{}')); } catch(_){}
+/* teste sem o /controle: ?b=caloi.enciclopedia liga a barra falsa neste celular (?b=0 desliga) */
+if (new URLSearchParams(location.search).has('b')) { const b = new URLSearchParams(location.search).get('b'); try { if (b) localStorage.setItem('wk_barra', b); else localStorage.removeItem('wk_barra'); } catch(_){} }
+function aplicarMarca(){
+  try { const b = localStorage.getItem('wk_barra'); if (b === '0') MARCA.barraFalsa = false; else if (b) { MARCA.barraFalsa = true; MARCA.endereco = b; } } catch(_){}
+  const r = document.documentElement.style;
+  r.setProperty('--topo', MARCA.corTopo || '#fff'); r.setProperty('--topoTxt', MARCA.corTextoTopo || '#202122'); r.setProperty('--azul', MARCA.corLinks || '#2a62c9');
+  document.querySelectorAll('.nomeSite').forEach(e => e.textContent = MARCA.nome || 'Wikipeido');
+  const lg = $('#logoTopo');
+  if (MARCA.logo){ if (!lg.querySelector('img') || lg.querySelector('img').src !== MARCA.logo) lg.innerHTML = '<img alt="" src="' + MARCA.logo.replace(/"/g, '') + '">'; }
+  else if (lg.querySelector('img')) lg.innerHTML = LOGO_LIVRO;
+  $('#marca b').style.display = (MARCA.mostrarNome === false && MARCA.logo) ? 'none' : '';
+  $('#campo').placeholder = 'Pesquisar na ' + (MARCA.nome || 'Wikipeido');
+  const h = document.querySelector('.boas h1'); if (h) h.textContent = 'Boas-vindas à ' + (MARCA.nome || 'Wikipeido');
+  const cx = $('#caixa'); if (cx && cx.lastChild) cx.lastChild.textContent = 'Pesquisar na ' + (MARCA.nome || 'Wikipeido');
+  const nl = (MARCA.nome || '').length; $('#marca b').style.fontSize = nl > 22 ? '17px' : nl > 16 ? '19px' : '';
+  try { const r = rota(); if (!r.titulo) document.title = (MARCA.nome || 'Wikipeido') + ', a enciclopédia aberta'; else document.title = r.titulo + ' – ' + (MARCA.nome || 'Wikipeido'); } catch(_){}
+  let endApk = ''; try { endApk = sessionStorage.getItem('wk_end') || ''; } catch(_){}
+  $('#cbEnd').textContent = endApk || MARCA.endereco || 'wikipeido.org';
+  $('#topo').style.visibility = 'visible';
+}
+const LOGO_LIVRO = document.querySelector('#logoTopo').innerHTML;
+const URL_MARCA = 'https://api.github.com/repos/rafabogo/wikipeido/contents/marca.json';
+function buscarMarca(){
+  const pronto = new Promise(ok => setTimeout(ok, 1500));
+  const pega = fetch(URL_MARCA + '&t=' + Date.now(), { headers: { Accept: 'application/vnd.github.raw' }, cache: 'no-store' })
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .catch(() => fetch('marca.json?t=' + Date.now(), { cache: 'no-store' }).then(r => r.json()))
+    .then(m => { MARCA = Object.assign({}, MARCA_PADRAO, m || {}); try { localStorage.setItem('wk_marca', JSON.stringify(MARCA)); } catch(_){} })
+    .catch(() => {});
+  /* já viu o site antes: mostra na hora o que guardou e atualiza quando chegar; 1ª vez: espera até 1,5 s */
+  if (localStorage.getItem('wk_marca')) { aplicarMarca(); pega.then(aplicarMarca); }
+  else Promise.race([pega, pronto]).then(aplicarMarca).then(() => pega.then(aplicarMarca));
+}
+buscarMarca();
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* =================== estado do modo mágica (só nesta aba) =================== */
+function lerEstado(){ try { return JSON.parse(sessionStorage.getItem('wk') || 'null'); } catch(_) { return null; } }
+function gravarEstado(e){ try { if(e) sessionStorage.setItem('wk', JSON.stringify(e)); else sessionStorage.removeItem('wk'); } catch(_){} }
+let est = lerEstado();   // {on, inicio, minutos, buscas, texto}
+const magico = () => !!(est && est.on);
+
+/* =================== conexão ao vivo (Ably), só com o modo mágica ligado =================== */
+let ably = null, ch = null, carregandoAbly = null;
+function carregarAbly(){
+  if (window.AblyPubSub || window.Ably) return Promise.resolve();
+  if (carregandoAbly) return carregandoAbly;
+  carregandoAbly = new Promise((ok, erro) => { const s = document.createElement('script'); s.src = 'ably.min.js'; s.onload = ok; s.onerror = erro; document.head.appendChild(s); });
+  return carregandoAbly;
+}
+async function conectar(){
+  if (ch) return ch;
+  await carregarAbly();
+  const L = window.AblyPubSub || window.Ably;
+  ably = (L.createClient ? L.createClient({ key: ABLY_KEY, clientId: 'site', echoMessages: false }) : new L.Realtime({ key: ABLY_KEY, clientId: 'site', echoMessages: false }));
+  ch = ably.channels.get(CANAL);
+  ch.subscribe('voltar', () => voltarAoVerdadeiro());
+  ch.subscribe('config', m => {
+    const d = m.data || {}; if (!est) return;
+    est.conectado = true; gravarEstado(est); sinal();   // o app do Rafa respondeu: traço de cima também encurta
+    if (d.minutos) est.minutos = +d.minutos;
+    if (typeof d.demo === 'string' && d.demo.trim()) est.demo = d.demo.trim();
+    if (typeof d.endereco === 'string' && d.endereco.trim()) {   // endereço da barra falsa escolhido no menu do APK do Rafa
+      try { sessionStorage.setItem('wk_end', d.endereco.trim()); } catch(_){}
+      $('#cbEnd').textContent = d.endereco.trim();
+    }
+    if (typeof d.texto === 'string' && d.texto.trim()) est.texto = d.texto;
+    gravarEstado(est);
+  });
+  ch.subscribe('pergunta', () => enviar('ligado', { buscas: est ? est.buscas : 0 }));
+  return ch;
+}
+function enviar(nome, dados){
+  if (!magico()) return;
+  conectar().then(c => c.publish(nome, Object.assign({ t: Date.now() }, dados || {}))).catch(() => {});
+}
+function desconectar(){ try { if (ably) ably.close(); } catch(_){} ably = null; ch = null; }
+
+/* =================== liga / desliga (2 toques rápidos no logo) =================== */
+let ultimoToque = 0;
+$('#marca').addEventListener('click', () => {
+  const agora = Date.now();
+  if (agora - ultimoToque < 450){
+    ultimoToque = 0;
+    if (magico()){ est = null; gravarEstado(null); desconectar(); sairTelaCheia(); try { sessionStorage.removeItem('wk_end'); } catch(_){} aplicarMarca(); }
+    else { entrarTelaCheia(); est = { on: true, inicio: Date.now(), minutos: MINUTOS_PADRAO, buscas: 0, texto: null, demo: DEMO }; gravarEstado(est); conectar().then(() => enviar('ligou', {})).catch(() => {}); }
+    sinal();
+  } else { ultimoToque = agora; setTimeout(() => { if (ultimoToque === agora) { ultimoToque = 0; irPara(''); } }, 460); }
+});
+/* barra falsa: o site entra em tela cheia (some a barra do Chrome) e desenha uma barra igual, com o endereço do /controle */
+function entrarTelaCheia(){
+  if (!MARCA.barraFalsa) return;
+  const el = document.documentElement, f = el.requestFullscreen || el.webkitRequestFullscreen;
+  if (!f) return;
+  try { const p = f.call(el, { navigationUI: 'hide' }); if (p && p.catch) p.catch(() => {}); } catch(_){}
+}
+function sairTelaCheia(){ try { if (document.fullscreenElement) document.exitFullscreen(); } catch(_){} }
+function horaFalsa(){ const d = new Date(); $('#sbHora').textContent = String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+document.addEventListener('fullscreenchange', () => {
+  const on = !!document.fullscreenElement && MARCA.barraFalsa;
+  document.body.classList.toggle('tc', on);
+  if (on){ horaFalsa(); document.documentElement.style.setProperty('--fh', $('#falsa').offsetHeight + 'px'); }
+});
+setInterval(() => { if (document.body.classList.contains('tc')) horaFalsa(); }, 10000);
+if (navigator.getBattery) navigator.getBattery().then(b => {
+  const p = () => { const n = Math.round(b.level * 100); $('#sbBat').textContent = n + '%'; $('#sbNivel').setAttribute('height', (10 * b.level).toFixed(1)); $('#sbNivel').setAttribute('y', (3 + 10 * (1 - b.level)).toFixed(1)); };
+  p(); b.addEventListener('levelchange', p);
+}).catch(() => {});
+
+/* segurar o dedo 2 s no logo: mostra a versão por um instante */
+(function(){
+  let t = 0; const m = $('#marca');
+  m.addEventListener('touchstart', () => { clearTimeout(t); t = setTimeout(() => {
+    const d = document.createElement('div'); d.textContent = VERSAO;
+    Object.assign(d.style, {position:'fixed', left:'50%', top:'40%', transform:'translateX(-50%)', background:'rgba(0,0,0,.75)', color:'#fff', padding:'8px 16px', borderRadius:'10px', fontSize:'16px', zIndex:99});
+    document.body.appendChild(d); setTimeout(() => d.remove(), 1200);
+  }, 2000); }, {passive:true});
+  ['touchend','touchmove','touchcancel'].forEach(e => m.addEventListener(e, () => clearTimeout(t), {passive:true}));
+})();
+
+/* sinal discreto para o mágico: o traço do meio do menu fica mais curto */
+function sinal(){ $('#menuMeio').setAttribute('width', magico() ? '12' : '18'); $('#menuCima').setAttribute('width', magico() && est.conectado ? '12' : '18'); }
+
+/* tempo esgotado ou botão do mágico: tudo vira a Wikipédia de verdade */
+function urlReal(){
+  const r = rota();
+  return r.titulo ? REAL + '/wiki/' + encodeURIComponent(r.titulo.replace(/ /g, '_')) : REAL + '/';
+}
+function voltarAoVerdadeiro(){ est = null; gravarEstado(null); desconectar(); location.replace(urlReal()); }
+function conferirTempo(){
+  if (!magico()) return;
+  if (Date.now() - est.inicio > (est.minutos || MINUTOS_PADRAO) * 60000) voltarAoVerdadeiro();
+}
+setInterval(conferirTempo, 5000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) conferirTempo(); });
+
+/* =================== rotas: #/  e  #/wiki/Título =================== */
+function rota(){
+  const h = location.hash.replace(/^#\/?/, '');
+  if (h.startsWith('wiki/')) {
+    const [t, q] = h.slice(5).split('?');
+    return { titulo: decodeURIComponent(t).replace(/_/g, ' '), tipo: new URLSearchParams(q || '').get('m') || '' };
+  }
+  return { titulo: '' };
+}
+function irPara(titulo, tipo){
+  const h = titulo ? '#/wiki/' + encodeURIComponent(titulo.replace(/ /g, '_')) + (tipo ? '?m=' + tipo : '') : '#/';
+  if (location.hash === h) mostrar(); else location.hash = h;
+}
+window.addEventListener('hashchange', mostrar);
+
+async function getJSON(url){ const r = await fetch(url); if (!r.ok) throw new Error(r.status); return r.json(); }
+const carregando = () => { main.innerHTML = '<div class="carrega"><i></i></div>'; };
+
+function mostrar(){
+  conferirTempo();
+  window.scrollTo(0, 0);
+  const r = rota();
+  if (!r.titulo) return inicio();
+  if (r.tipo === 'p') return artigoPronto(r.titulo);
+  return artigoCompleto(r.titulo);
+}
+
+/* =================== página inicial =================== */
+/* modo ligado e ainda sem a 1ª busca: QUALQUER botão/link da página inicial abre o artigo do mágico (ex.: Orlando) */
+main.addEventListener('click', e => {
+  if (!magico() || est.buscas !== 0 || rota().titulo) return;
+  const a = e.target.closest('a, .temas a, .cartao');
+  if (!a) return;
+  e.preventDefault(); e.stopPropagation();
+  const t = est.demo || DEMO;
+  est.buscas = 1; gravarEstado(est);
+  enviar('magico', { txt: t, titulo: t });
+  irPara(t);
+}, true);
+const TEMAS = ['Arte','Biologia','Ciência','Filosofia','Física','Geografia','História','Matemática','Música','Tecnologia'];
+async function inicio(){
+  document.title = MARCA.nome + ', a enciclopédia aberta';
+  main.innerHTML =
+    '<section class="boas"><h1>Boas-vindas à ' + esc(MARCA.nome) + '</h1><p>a enciclopédia aberta em português</p><p><span class="num" id="nArt">1 190 000</span> artigos</p></section>' +
+    '<div class="caixa" id="caixa"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Pesquisar na ' + esc(MARCA.nome) + '</div>' +
+    '<div class="temas">' + TEMAS.map(t => '<a href="#/wiki/' + encodeURIComponent(t) + '">' + t + '</a>').join('') + '</div>' +
+    '<section class="sec"><h2>Artigo do dia</h2><div id="dest"><div class="carrega"><i></i></div></div></section>' +
+    '<section class="sec"><h2>Neste dia</h2><ul class="lista" id="dia"><li>…</li></ul></section>';
+  $('#caixa').onclick = abrirBusca;
+  getJSON(API + '/w/api.php?action=query&meta=siteinfo&siprop=statistics&format=json&origin=*')
+    .then(j => { $('#nArt') && ($('#nArt').textContent = j.query.statistics.articles.toLocaleString('pt-BR').replace(/\./g, ' ')); }).catch(() => {});
+  artigoDoDia().then(s => {
+    const img = s.thumbnail ? '<img src="' + esc(s.originalimage ? s.originalimage.source : s.thumbnail.source) + '" alt="">' : '';
+    $('#dest').innerHTML = '<a class="cartao" href="#/wiki/' + encodeURIComponent(s.title) + '">' + img + '<b>' + esc(s.title) + '</b><p>' + esc(cortar(s.extract || '', 260)) + '</p></a>';
+  }).catch(() => { $('#dest').innerHTML = ''; });
+  const d = new Date(), mm = String(d.getMonth() + 1).padStart(2, '0'), dd = String(d.getDate()).padStart(2, '0');
+  getJSON(API + '/api/rest_v1/feed/onthisday/events/' + mm + '/' + dd).then(j => {
+    const ev = (j.events || []).slice(0, 5);
+    $('#dia').innerHTML = ev.length ? ev.map(e => '<li><b>' + e.year + '</b>' + esc(e.text) + '</li>').join('') : '';
+  }).catch(() => { const l = $('#dia'); if (l) l.closest('.sec').remove(); });
+}
+/* artigo aleatório, mas só um que tenha foto e texto bom (tenta até 6 vezes) */
+async function artigoDoDia(){
+  let ult = null;
+  for (let i = 0; i < 6; i++){
+    const s = await getJSON(API + '/api/rest_v1/page/random/summary'); ult = s;
+    if (s.originalimage && !/Falta_imagem|\.svg/i.test(s.originalimage.source) && (s.extract || '').length > 220) return s;
+  }
+  return ult;
+}
+function cortar(t, n){ if (t.length <= n) return t; const c = t.slice(0, n); return c.slice(0, c.lastIndexOf(' ')) + '…'; }
+
+/* =================== busca =================== */
+const busca = $('#busca'), campo = $('#campo'), sug = $('#sug');
+let palavraAberta = false;
+function abrirBusca(){ palavraAberta = false; busca.classList.add('on'); campo.value = ''; sug.innerHTML = ''; setTimeout(() => campo.focus(), 30); campo.focus(); }
+function fecharBusca(){ busca.classList.remove('on'); campo.blur(); }
+$('#bBusca').onclick = abrirBusca;
+$('#bFechar').onclick = fecharBusca;
+let toqueMenu = 0;
+$('#bMenu').onclick = () => {
+  if (document.fullscreenElement) {            // tela cheia: 2 toques no ☰ voltam a barra verdadeira (a mágica continua)
+    const a = Date.now(); if (a - toqueMenu < 450) { toqueMenu = 0; sairTelaCheia(); } else toqueMenu = a;
+    return;
+  }
+  irPara('');
+};
+
+/* é a vez do espectador? (o mágico já fez a 1ª busca) */
+const vezDoEspectador = () => magico() && est.buscas >= 1;
+
+let tSug = 0, ultimoEnvio = '', tTecla = 0;
+campo.addEventListener('input', () => {
+  const v = campo.value;
+  if (vezDoEspectador()){
+    if (v.trim() && !palavraAberta){ palavraAberta = true; est.tent = (est.tent || 0) + 1; gravarEstado(est); }
+    if (!v.trim()) palavraAberta = false;
+    clearTimeout(tTecla); tTecla = setTimeout(() => { if (v !== ultimoEnvio){ ultimoEnvio = v; enviar('tecla', { txt: v, n: est.tent || 1 }); } }, 120);
+  }
+  clearTimeout(tSug);
+  if (!v.trim()){ sug.innerHTML = ''; return; }
+  tSug = setTimeout(() => sugestoes(v), 180);
+});
+async function sugestoes(v){
+  try {
+    const j = await getJSON(API + '/w/api.php?action=query&format=json&formatversion=2&origin=*&generator=prefixsearch&gpslimit=8&gpsnamespace=0&prop=pageimages|description&piprop=thumbnail&pithumbsize=96&pilimit=8&redirects=1&gpssearch=' + encodeURIComponent(v));
+    if (campo.value !== v) return;
+    const ps = ((j.query && j.query.pages) || []).sort((a, b) => (a.index || 0) - (b.index || 0));
+    sug.innerHTML = ps.map(p => '<li data-t="' + esc(p.title) + '"><span class="mi" style="' + (p.thumbnail ? 'background-image:url(' + esc(p.thumbnail.source) + ')' : '') + '"></span><span><b>' + esc(p.title) + '</b>' + (p.description ? '<small>' + esc(p.description) + '</small>' : '') + '</span></li>').join('') +
+      '<li class="tudo" data-q="' + esc(v) + '">Pesquisar páginas com "' + esc(v) + '"</li>';
+  } catch(_) {}
+}
+sug.addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return;
+  if (li.dataset.t) buscar(li.dataset.t, campo.value || li.dataset.t, true);
+  else buscar(li.dataset.q, li.dataset.q, false);
+});
+$('#fBusca').addEventListener('submit', e => { e.preventDefault(); const v = campo.value.trim(); if (v) buscar(v, v, false); });
+
+async function resolverTitulo(q){
+  try {
+    const j = await getJSON(API + '/w/api.php?action=query&format=json&formatversion=2&origin=*&list=search&srlimit=1&srprop=&srsearch=' + encodeURIComponent(q));
+    const h = j.query && j.query.search && j.query.search[0];
+    return h ? h.title : q;
+  } catch(_) { return q; }
+}
+
+async function buscar(titulo, digitado, exato){
+  fecharBusca();
+  if (!magico()){                     // sem o modo mágica: vai para a Wikipédia de verdade
+    location.href = exato ? REAL + '/wiki/' + encodeURIComponent(titulo.replace(/ /g, '_')) : REAL + '/w/index.php?search=' + encodeURIComponent(titulo);
+    return;
+  }
+  carregando();
+  const t = exato ? titulo : await resolverTitulo(titulo);
+  if (est.buscas === 0){              // 1ª busca = do mágico: artigo inteiro verdadeiro
+    est.buscas = 1; gravarEstado(est);
+    enviar('magico', { txt: digitado, titulo: t });
+    irPara(t);
+  } else {                            // espectador: começo verdadeiro + texto pronto
+    est.buscas++; est.inicio = Date.now(); gravarEstado(est);   // os minutos contam a partir da busca dele
+    enviar('busca', { txt: digitado, titulo: t, n: est.tent || 1 });
+    irPara(t, 'p');
+  }
+}
+
+/* =================== artigo inteiro (verdadeiro) =================== */
+async function artigoCompleto(titulo){
+  carregando();
+  try {
+    const j = await getJSON(API + '/w/api.php?action=parse&format=json&formatversion=2&origin=*&redirects=1&disableeditsection=1&disabletoc=1&mobileformat=1&prop=text|displaytitle|description&page=' + encodeURIComponent(titulo));
+    if (j.error) throw new Error(j.error.code);
+    const p = j.parse;
+    document.title = p.title + ' – ' + MARCA.nome;
+    main.innerHTML = '<article id="art"><h1>' + (p.displaytitle || esc(p.title)) + '</h1>' + (p.description ? '<p class="desc">' + esc(p.description) + '</p>' : '') + ferramentas() + '<div class="mw">' + p.text + '</div></article>';
+    arrumarArtigo(main.querySelector('.mw'));
+  } catch(e) { naoEncontrado(titulo); }
+}
+function ferramentas(){
+  return '<div class="ferr"><span><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Língua</span><span><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Salvar</span><span><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Editar</span></div>';
+}
+function arrumarArtigo(el){
+  el.querySelectorAll('a[href]').forEach(a => {
+    const h = a.getAttribute('href');
+    if (/^\/wiki\//.test(h) && !/^\/wiki\/[^:]+:/.test(h)) a.setAttribute('href', '#/wiki/' + h.slice(6));
+    else if (h.startsWith('#')) a.removeAttribute('href');
+    else if (h.startsWith('/')) a.setAttribute('href', API + h);
+  });
+  el.querySelectorAll('img').forEach(i => { i.loading = 'lazy'; ['src','srcset'].forEach(k => { const v = i.getAttribute(k); if (v) i.setAttribute(k, v.replace(/(^|\s|,)\/\//g, '$1https://')); }); });
+  el.querySelectorAll('.mw-ref a, sup.reference a').forEach(a => a.removeAttribute('href'));
+}
+function naoEncontrado(t){
+  main.innerHTML = '<article id="art"><h1>' + esc(t) + '</h1><p class="desc">A página não foi encontrada.</p><p>Tente pesquisar outro termo.</p></article>';
+}
+
+/* =================== artigo com texto pronto (espectador) =================== */
+async function artigoPronto(titulo){
+  carregando();
+  let s = null;
+  try { s = await getJSON(API + '/api/rest_v1/page/summary/' + encodeURIComponent(titulo.replace(/ /g, '_'))); } catch(_) {}
+  const nome = (s && s.title) || titulo;
+  document.title = nome + ' – ' + MARCA.nome;
+  const img = s && (s.originalimage || s.thumbnail);
+  const inicioTxt = s && s.extract ? primeirasLinhas(s.extract) : '';
+  const texto = montarTexto((est && est.texto) || window.TEXTO_PADRAO || '', nome);
+  main.innerHTML = '<article id="art"><h1>' + esc(nome) + '</h1>' + (s && s.description ? '<p class="desc">' + esc(s.description) + '</p>' : '') + ferramentas() +
+    (img ? '<figure class="lead"><img src="' + esc(img.source) + '" alt=""><figcaption>' + esc(nome) + '</figcaption></figure>' : '') +
+    (inicioTxt ? '<p>' + negritoTitulo(esc(inicioTxt), nome) + '</p>' : '') + texto + '</article>';
+}
+/* as 4–5 primeiras linhas verdadeiras: frases inteiras até uns 230 caracteres */
+function primeirasLinhas(t){
+  t = t.replace(/\s*\(\s*[;,]?\s*\)/g, '').replace(/^([^()]*?)\s+\)\s*/, '$1 ').replace(/\s{2,}/g, ' ');
+  const frases = t.split(/(?<=[.!?])\s+(?=[A-ZÀ-Ú0-9"“(])/).map(f => f + ' ');
+  let out = '';
+  for (const f of frases){ if (out && (out + f).length > 330) break; out += f; if (out.length >= 200) break; }
+  return out.trim();
+}
+function negritoTitulo(html, nome){ const i = html.indexOf(esc(nome)); return i >= 0 && i < 40 ? html.slice(0, i) + '<b>' + esc(nome) + '</b>' + html.slice(i + esc(nome).length) : html; }
+function montarTexto(txt, nome){
+  return txt.replace(/\r/g, '').split(/\n\s*\n/).map(bl => {
+    bl = bl.trim(); if (!bl) return '';
+    const h = bl.match(/^##\s*(.+)\n?([\s\S]*)$/);
+    if (h) return '<h2>' + esc(h[1].trim()) + '</h2>' + (h[2].trim() ? paragrafo(h[2], nome) : '');
+    return paragrafo(bl, nome);
+  }).join('');
+}
+function paragrafo(t, nome){
+  let h = esc(t.trim()).replace(/\n/g, ' ');
+  h = h.replace(/\[busca\]/gi, esc(nome));
+  h = h.replace(/\[\[([^\]]+)\]\]/g, '<span class="fake-link">$1</span>');
+  h = h.replace(/\[(\d{1,3})\]/g, '<sup class="ref">[$1]</sup>');
+  return '<p>' + h + '</p>';
+}
+
+/* =================== começar =================== */
+sinal();
+if (magico()) conectar().catch(() => {});
+mostrar();
+})();
+</script>
+</body>
+</html>
